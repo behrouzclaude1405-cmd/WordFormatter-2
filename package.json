@@ -1,0 +1,26 @@
+{
+  "name": "qa-converter-portable",
+  "version": "1.0.0",
+  "description": "تبدیل سوال و جواب (Word) به قالب A4 دو ستونه - خروجی Word و PDF",
+  "main": "main.js",
+  "author": "QA Converter",
+  "license": "MIT",
+  "scripts": {
+    "build:html": "node tools/build-html.js",
+    "start": "npm run build:html && electron .",
+    "dist": "npm run build:html && electron-builder --win portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "ir.qaconverter.portable",
+    "productName": "QA Converter",
+    "artifactName": "QA-Converter-Portable-${version}.exe",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "app/**/*", "assets/**/*", "package.json"],
+    "win": { "target": [{ "target": "portable", "arch": ["x64"] }], "icon": "build/icon.png" },
+    "portable": { "artifactName": "QA-Converter-Portable-${version}.exe" }
+  }
+}

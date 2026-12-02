@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تبدیل سوال و جواب به A4 دو ستونه</title>
+<style>
+:root{--top:#0f5c73;--teal:#0f6a80;--navy:#0f5c73;--box:#e8f3f5;--ans:#f6fbfb;--gray:#6B7180;--bg:#ffffff;--fg:#1b2430;--line:#d9e3e7}
+@media (prefers-color-scheme:dark){:root{--bg:#141a1f;--fg:#e6edf1;--box:#1c3438;--ans:#18262a;--navy:#9fd0dd;--gray:#98a2b3;--line:#2c3a40}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Tahoma,"Segoe UI",sans-serif;line-height:1.7;display:flex;flex-direction:column}
+.topbar{background:var(--top);color:#fff;padding:18px 28px;font-size:1.35rem;font-weight:bold;flex:none}
+main{flex:1;overflow:auto;padding:14px 18px 10px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:0 0 12px}
+.card>h2,.card>details>summary{margin:0 0 8px;font-size:1rem;color:var(--navy);font-weight:bold}
+details summary{cursor:pointer}
+p.sub{margin:0 0 8px;color:var(--gray);font-size:.88rem}
+.drop{display:block;border:2px dashed var(--teal);border-radius:8px;padding:22px 12px;text-align:center;background:var(--box);cursor:pointer}
+.drop.over{outline:2px solid var(--teal)}
+.drop input{display:none}
+.status{margin:8px 0 0;font-size:.9rem;min-height:1.3em}.status.ok{color:var(--teal)}.status.err{color:#c0392b}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:right}
+th{color:var(--navy)}
+td input,input[type=number],input[type=text],select{font:inherit;padding:4px 8px;border:1px solid #b9cdd0;border-radius:6px;background:transparent;color:inherit}
+td input{width:100%}
+input[type=color]{padding:0;height:28px;width:60px}
+.opts{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:8px 0}
+.opts label{font-size:.9rem}.opts input[type=number]{width:72px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+button,a.btn,label.filebtn{font:inherit;font-size:.92rem;border-radius:6px;padding:8px 20px;border:1px solid #c5d3d8;background:#fff;color:#1b2430;cursor:pointer;text-decoration:none;display:inline-block}
+@media (prefers-color-scheme:dark){button,a.btn,label.filebtn{background:#1b2429;color:#e6edf1;border-color:#34464d}}
+button.go,a.btn.go{background:var(--teal);border-color:var(--teal);color:#fff;font-size:.95rem}
+button:disabled,a.btn.off{opacity:.45;pointer-events:none}
+label.filebtn input{display:none}
+button.lnk{background:none;border:0;color:var(--teal);padding:0;text-decoration:underline}
+pre{white-space:pre-wrap;background:var(--ans);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;font-size:.85rem;margin:0}
+#warnbox,#dupbox{background:var(--ans);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:.86rem;margin-top:8px}
+.note{font-size:.82rem;color:var(--gray)}.bad{color:#c0392b}
+.bar{flex:none;display:flex;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid var(--line);background:var(--bg)}
+.bar .logo{height:54px;margin-inline-start:auto}
+</style></head><body>
+<div class="topbar">تبدیل سوال و جواب به قالب A4 دو ستونه</div>
+<main>
+<div class="card">
+  <h2>فایل Word سوال و جواب</h2>
+  <p class="sub">خروجی Word و PDF با قالب ثابت (دو صفحه A5 در یک برگه A4 افقی، پاورقی هر صفحه) ساخته می‌شود. همه‌چیز روی همین رایانه انجام می‌شود.</p>
+  <label class="drop" id="drop"><input type="file" id="file" accept=".docx"><b>فایل Word (.docx) را اینجا رها کنید یا برای انتخاب کلیک کنید</b></label>
+  <div id="status" class="status"></div>
+</div>
+<div class="card" id="step2" hidden>
+  <h2>درس‌های پیدا‌شده</h2>
+  <table><thead><tr><th>#</th><th>نام کتاب</th><th>درس</th><th>عنوان درس</th><th>پرسش</th><th>بررسی</th></tr></thead><tbody id="lbody"></tbody></table>
+  <div id="warnbox" hidden></div>
+</div>
+<div class="card">
+  <h2>تنظیمات</h2>
+  <div class="opts">
+    <label><input type="checkbox" id="dedupe" checked> حذف پرسش‌های تکراری</label>
+    <label>بررسی در: <select id="dscope"><option value="lesson">هر درس جداگانه</option><option value="all">کل فایل</option></select></label>
+    <label>حداقل شباهت (٪): <input type="number" id="dthr" value="90" min="60" max="100"></label>
+  </div>
+  <div id="dupbox" hidden></div>
+  <div class="opts">
+    <label><input type="checkbox" id="compress" checked> فشرده‌سازی خودکار برای حذف صفحه‌ی تک‌سوالی</label>
+    <label>حداکثر پرسش‌های «صفحه‌ی کم‌پر»: <input type="number" id="orphan" value="2" min="1" max="6"></label>
+    <label>فضای خالی ایمنی (٪): <input type="number" id="slack" value="9" min="0" max="25"></label>
+  </div>
+</div>
+<div class="card">
+  <details id="fmtd"><summary>قالب (فونت، اندازه‌ها، رنگ‌ها) — فرمت‌برداری از فایل نمونه</summary>
+  <p class="note">یک فایل Word نمونه (.docx) بدهید تا فونت، اندازه‌ها، رنگ‌ها، حاشیه‌ها و پاورقی از روی آن برداشته شود. چیدمان A4 افقی با دو ستون ثابت است. مقدارها را می‌توانید دستی هم تغییر دهید؛ در همین رایانه ذخیره می‌شوند.</p>
+  <div class="row">
+    <label class="filebtn">انتخاب فایل نمونه (.docx)<input type="file" id="sample" accept=".docx"></label>
+    <button type="button" id="freset">برگشت به قالب پیش‌فرض</button>
+    <button type="button" id="fexport">ذخیره‌ی قالب (JSON)</button>
+    <label class="filebtn">بارگذاری قالب (JSON)<input type="file" id="fimport" accept=".json"></label>
+  </div>
+  <ul id="fnotes" class="note"></ul>
+  <table><tbody id="fbody"></tbody></table>
+  </details>
+</div>
+<div class="card" id="out" hidden>
+  <h2>گزارش</h2>
+  <pre id="summary"></pre>
+  <p class="note">فونت فایل Tahoma است. «فضای خالی ایمنی» را زیاد کنید تا ستون‌ها کمی خالی‌تر بمانند.</p>
+</div>
+</main>
+<div class="bar">
+  <button class="go" id="go" disabled>شروع تبدیل</button>
+  <a class="btn off" id="dl" href="#">دانلود Word</a>
+  <button id="pdf" type="button" disabled>ذخیره‌ی PDF</button>
+  <img class="logo" alt="Behrouz Ebrahimi" src="/*LOGO*/">
+</div>
+<script>/*JSZIP*/</script>
+<script>/*APP*/</script>
+</body></html>
